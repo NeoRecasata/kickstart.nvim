@@ -1,6 +1,7 @@
 -- Dev: matches the terminal colors of Dev, Neo's workspace app.
 --
--- Dev writes its terminal palette for each mode (from its Rim tokens) to
+-- Inside Dev, ~/Library/Application Support/Dev/theme.json comes first (see
+-- lua/custom/dev_theme.lua). Dev writes its terminal palette for each mode (from its Rim tokens) to
 -- ~/Library/Application Support/Dev/ghostty.conf and ghostty-light.conf.
 -- This reads the file for the current 'background' so Neovim's colors follow
 -- Dev's exactly; the copies below are used when the files are missing.
@@ -56,6 +57,9 @@ local fallback = {
 }
 
 local function read_dev_colors(dark)
+  -- Inside Dev, theme.json (the active theme) comes first.
+  local ok, theme = pcall(function() return require('custom.dev_theme').palette(dark) end)
+  if ok and theme then return theme end
   local colors = vim.deepcopy(fallback[dark and 'dark' or 'light'])
   local file = vim.fs.joinpath(vim.env.HOME, 'Library', 'Application Support', 'Dev', dark and 'ghostty.conf' or 'ghostty-light.conf')
   if vim.uv.fs_stat(file) == nil then return colors end

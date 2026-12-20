@@ -437,7 +437,21 @@ do
   -- Light or dark comes from the terminal (OSC 11 and mode 2031, which Dev
   -- sends when its Appearance changes); Neovim sets 'background' from it.
   -- colors/dev.lua reloads itself when 'background' changes.
-  vim.cmd.colorscheme 'dev'
+  -- lua/custom/dev_theme.lua loads the theme Dev is using (plugins below), or `dev`.
+  vim.pack.add {
+    { src = gh 'catppuccin/nvim', name = 'catppuccin' },
+    gh 'folke/tokyonight.nvim',
+    { src = gh 'rose-pine/neovim', name = 'rose-pine' },
+    gh 'ellisonleao/gruvbox.nvim',
+    gh 'rebelot/kanagawa.nvim',
+    gh 'neanias/everforest-nvim',
+    gh 'gbprod/nord.nvim',
+    gh 'projekt0n/github-nvim-theme',
+    gh 'navarasu/onedark.nvim',
+    gh 'maxmx03/solarized.nvim',
+    gh 'nyoom-engineering/oxocarbon.nvim',
+  }
+  require('custom.dev_theme').setup()
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }
