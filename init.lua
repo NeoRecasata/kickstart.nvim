@@ -434,18 +434,10 @@ do
   -- built with mini.base16, so Neovim blends into Dev's terminal in both modes.
   vim.pack.add { gh 'nvim-mini/mini.nvim' }
 
-  -- Start in the mode macOS is in; auto-dark-mode.nvim (below) follows later changes
-  local is_dark = vim.fn.system({ 'defaults', 'read', '-g', 'AppleInterfaceStyle' }):match 'Dark' ~= nil
-  vim.o.background = is_dark and 'dark' or 'light'
+  -- Light or dark comes from the terminal (OSC 11 and mode 2031, which Dev
+  -- sends when its Appearance changes); Neovim sets 'background' from it.
+  -- colors/dev.lua reloads itself when 'background' changes.
   vim.cmd.colorscheme 'dev'
-
-  -- Follow macOS light/dark appearance while Neovim is running
-  vim.pack.add { gh 'f-person/auto-dark-mode.nvim' }
-  require('auto-dark-mode').setup {
-    update_interval = 3000,
-    set_dark_mode = function() vim.o.background = 'dark' end,
-    set_light_mode = function() vim.o.background = 'light' end,
-  }
 
   -- Highlight todo, notes, etc in comments
   vim.pack.add { gh 'folke/todo-comments.nvim' }

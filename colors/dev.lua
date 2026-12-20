@@ -139,3 +139,14 @@ for _, group in ipairs {
   cur.bg = nil
   hl(group, cur)
 end
+
+-- Reload when 'background' changes (the terminal reports light or dark).
+-- Only while this scheme is the active one; the group is cleared on re-source.
+local group = vim.api.nvim_create_augroup('DevColorscheme', { clear = true })
+vim.api.nvim_create_autocmd('OptionSet', {
+  group = group,
+  pattern = 'background',
+  callback = function()
+    if vim.g.colors_name == 'dev' then vim.schedule(function() vim.cmd.colorscheme 'dev' end) end
+  end,
+})
