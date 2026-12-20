@@ -798,19 +798,43 @@ require('lazy').setup({
     'nyoom-engineering/oxocarbon.nvim',
     priority = 1000,
     config = function()
-      vim.opt.background = 'dark' -- or "light"
+      -- Start in the mode macOS is in; auto-dark-mode.nvim (below) follows later changes
+      local is_dark = vim.fn.system({ 'defaults', 'read', '-g', 'AppleInterfaceStyle' }):match 'Dark' ~= nil
+      vim.opt.background = is_dark and 'dark' or 'light'
+
+      -- Overrides re-applied whenever the colorscheme loads (oxocarbon reloads on background change)
+      vim.api.nvim_create_autocmd('ColorScheme', {
+        pattern = 'oxocarbon',
+        callback = function()
+          local dim = vim.o.background == 'dark' and '#0a0a0a' or '#f2f4f8'
+
+          -- Distinct window separators
+          vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#ee5396', bold = true })
+
+          -- Dim inactive windows
+          vim.api.nvim_set_hl(0, 'NormalNC', { bg = dim })
+
+          -- NvimTree gets its own background
+          vim.api.nvim_set_hl(0, 'NvimTreeNormal', { bg = dim })
+          vim.api.nvim_set_hl(0, 'NvimTreeEndOfBuffer', { fg = dim, bg = dim })
+        end,
+      })
+
       vim.cmd.colorscheme 'oxocarbon'
-
-      -- Distinct window separators
-      vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#ee5396', bold = true })
-
-      -- Dim inactive windows
-      vim.api.nvim_set_hl(0, 'NormalNC', { bg = '#0a0a0a' })
-
-      -- NvimTree gets its own darker background
-      vim.api.nvim_set_hl(0, 'NvimTreeNormal', { bg = '#0a0a0a' })
-      vim.api.nvim_set_hl(0, 'NvimTreeEndOfBuffer', { fg = '#0a0a0a', bg = '#0a0a0a' })
     end,
+  },
+
+  { -- Follow macOS light/dark appearance while Neovim is running
+    'f-person/auto-dark-mode.nvim',
+    opts = {
+      update_interval = 3000,
+      set_dark_mode = function()
+        vim.o.background = 'dark'
+      end,
+      set_light_mode = function()
+        vim.o.background = 'light'
+      end,
+    },
   },
 
   -- Highlight todo, notes, etc in comments
