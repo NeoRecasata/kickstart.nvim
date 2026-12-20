@@ -14,9 +14,7 @@ return {
       'nvim-tree/nvim-web-devicons',
     },
     config = function()
-      require('nvim-tree').setup {
-        open_on_setup = false,
-      }
+      require('nvim-tree').setup {}
       -- Auto-open nvim-tree when opening a directory
       vim.api.nvim_create_autocmd('VimEnter', {
         callback = function(data)
