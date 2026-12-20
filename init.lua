@@ -430,31 +430,14 @@ do
   -- change the command under that to load whatever the name of that colorscheme is.
   --
   -- If you want to see what colorschemes are already installed, you can use `:Telescope colorscheme`.
-  vim.pack.add { gh 'nyoom-engineering/oxocarbon.nvim' }
+  -- `dev` (colors/dev.lua) uses the terminal colors of Dev, the workspace app,
+  -- built with mini.base16, so Neovim blends into Dev's terminal in both modes.
+  vim.pack.add { gh 'nvim-mini/mini.nvim' }
 
   -- Start in the mode macOS is in; auto-dark-mode.nvim (below) follows later changes
   local is_dark = vim.fn.system({ 'defaults', 'read', '-g', 'AppleInterfaceStyle' }):match 'Dark' ~= nil
   vim.o.background = is_dark and 'dark' or 'light'
-
-  -- Overrides re-applied whenever the colorscheme loads (oxocarbon reloads on background change)
-  vim.api.nvim_create_autocmd('ColorScheme', {
-    pattern = 'oxocarbon',
-    callback = function()
-      local dim = vim.o.background == 'dark' and '#0a0a0a' or '#f2f4f8'
-
-      -- Distinct window separators
-      vim.api.nvim_set_hl(0, 'WinSeparator', { fg = '#ee5396', bold = true })
-
-      -- Dim inactive windows
-      vim.api.nvim_set_hl(0, 'NormalNC', { bg = dim })
-
-      -- NvimTree gets its own background
-      vim.api.nvim_set_hl(0, 'NvimTreeNormal', { bg = dim })
-      vim.api.nvim_set_hl(0, 'NvimTreeEndOfBuffer', { fg = dim, bg = dim })
-    end,
-  })
-
-  vim.cmd.colorscheme 'oxocarbon'
+  vim.cmd.colorscheme 'dev'
 
   -- Follow macOS light/dark appearance while Neovim is running
   vim.pack.add { gh 'f-person/auto-dark-mode.nvim' }
